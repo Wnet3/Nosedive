@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nosedive.dev/schemas/v1/entity.schema.json",
+  "title": "Entity",
+  "description": "A uniquely identified entity represented in Nosedive.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "entity_type", "primary_name", "created_at"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^urn:nosedive:entity:[a-zA-Z0-9-]+$"
+    },
+    "entity_type": {
+      "type": "string",
+      "enum": [
+        "person", "company", "organization", "government",
+        "institution", "project", "product", "location",
+        "online_service", "other"
+      ]
+    },
+    "primary_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "alternate_names": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      },
+      "uniqueItems": true
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 5000
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

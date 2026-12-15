@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nosedive.dev/schemas/v1/observation.schema.json",
+  "title": "Observation",
+  "description": "A time-bound measurement or recorded observation about an entity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "entity_id", "metric", "value",
+    "observed_at", "recorded_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^urn:nosedive:observation:[a-zA-Z0-9-]+$"
+    },
+    "entity_id": {
+      "type": "string",
+      "pattern": "^urn:nosedive:entity:[a-zA-Z0-9-]+$"
+    },
+    "metric": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "value": {
+      "type": ["number", "integer", "string", "boolean"]
+    },
+    "unit": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evidence_links": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidence_id", "stance"],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^urn:nosedive:evidence:[a-zA-Z0-9-]+$"
+          },
+          "stance": {
+            "type": "string",
+            "enum": ["supports", "contradicts", "contextual", "unclear"]
+          }
+        }
+      }
+    },
+    "methodology": {
+      "type": "string",
+      "maxLength": 2000
+    }
+  }
+}

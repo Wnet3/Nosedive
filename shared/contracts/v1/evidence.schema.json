@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nosedive.dev/schemas/v1/evidence.schema.json",
+  "title": "Evidence",
+  "description": "A traceable item supporting or challenging an assertion.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "source_id", "evidence_type", "collected_at"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^urn:nosedive:evidence:[a-zA-Z0-9-]+$"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^urn:nosedive:source:[a-zA-Z0-9-]+$"
+    },
+    "evidence_type": {
+      "type": "string",
+      "enum": ["document", "statement", "dataset_record", "web_page", "other"]
+    },
+    "locator": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "excerpt": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "collected_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
