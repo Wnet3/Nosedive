@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "required": [
     "id", "subject_entity_id", "predicate",
-    "assertion_kind", "evidence_ids", "recorded_at"
+    "assertion_kind", "evidence_links", "recorded_at"
   ],
   "properties": {
     "id": {
@@ -34,13 +34,23 @@
       "type": "string",
       "enum": ["observed", "source_reported", "inferred"]
     },
-    "evidence_ids": {
+    "evidence_links": {
       "type": "array",
       "minItems": 1,
-      "uniqueItems": true,
       "items": {
-        "type": "string",
-        "pattern": "^urn:nosedive:evidence:[a-zA-Z0-9-]+$"
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidence_id", "stance"],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^urn:nosedive:evidence:[a-zA-Z0-9-]+$"
+          },
+          "stance": {
+            "type": "string",
+            "enum": ["supports", "contradicts", "contextual", "unclear"]
+          }
+        }
       }
     },
     "recorded_at": {

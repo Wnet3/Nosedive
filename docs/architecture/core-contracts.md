@@ -28,10 +28,29 @@ Only sources that may lawfully and technically be accessed are eligible.
 
 ## Evidence
 
-Stores traceability information connecting an assertion to its source.
+Stores traceability information connecting an evidence artifact to its
+source.
 
 Evidence must retain enough provenance for verification without
 unnecessarily reproducing personal or copyrighted content.
+
+The stance of evidence is defined on each association, not on the Evidence
+record itself.
+
+## Evidence associations
+
+Assertions, relationships and observations use `evidence_links` to associate
+evidence with a record. Each link contains an `evidence_id` and a `stance`.
+
+Supported stance values:
+- `supports`
+- `contradicts`
+- `contextual`
+- `unclear`
+
+A single evidence artifact may have different stances when associated with
+different records. Assertions and relationships require at least one
+evidence link. Observation evidence links are optional.
 
 ## Assertion
 

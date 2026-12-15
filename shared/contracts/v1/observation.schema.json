@@ -38,12 +38,23 @@
       "type": "string",
       "format": "date-time"
     },
-    "evidence_ids": {
+    "evidence_links": {
       "type": "array",
-      "uniqueItems": true,
+      "minItems": 1,
       "items": {
-        "type": "string",
-        "pattern": "^urn:nosedive:evidence:[a-zA-Z0-9-]+$"
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidence_id", "stance"],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^urn:nosedive:evidence:[a-zA-Z0-9-]+$"
+          },
+          "stance": {
+            "type": "string",
+            "enum": ["supports", "contradicts", "contextual", "unclear"]
+          }
+        }
       }
     },
     "methodology": {
