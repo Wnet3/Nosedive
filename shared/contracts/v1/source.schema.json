@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nosedive.dev/schemas/v1/source.schema.json",
+  "title": "Source",
+  "description": "A permitted origin from which information was obtained.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "source_type", "uri", "retrieved_at"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^urn:nosedive:source:[a-zA-Z0-9-]+$"
+    },
+    "source_type": {
+      "type": "string",
+      "enum": [
+        "website", "document", "public_api", "dataset",
+        "official_record", "news_media", "other"
+      ]
+    },
+    "uri": {
+      "type": "string",
+      "format": "uri"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "publisher": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "retrieved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "access_method": {
+      "type": "string",
+      "enum": ["public_web", "public_api", "licensed_dataset", "manual"]
+    }
+  }
+}

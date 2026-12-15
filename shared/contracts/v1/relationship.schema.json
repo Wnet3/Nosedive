@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nosedive.dev/schemas/v1/relationship.schema.json",
+  "title": "Relationship",
+  "description": "An evidenced relationship between two entities.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "from_entity_id", "to_entity_id",
+    "relationship_type", "evidence_ids", "recorded_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^urn:nosedive:relationship:[a-zA-Z0-9-]+$"
+    },
+    "from_entity_id": {
+      "type": "string",
+      "pattern": "^urn:nosedive:entity:[a-zA-Z0-9-]+$"
+    },
+    "to_entity_id": {
+      "type": "string",
+      "pattern": "^urn:nosedive:entity:[a-zA-Z0-9-]+$"
+    },
+    "relationship_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "evidence_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^urn:nosedive:evidence:[a-zA-Z0-9-]+$"
+      }
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "valid_from": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
