@@ -4,57 +4,55 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-SCRIPTS = [
-    "validate_contracts.py",
-    "test_contracts.py",
-    "test_contract_integrity.py",
+CHECKS = [
+    ("validate_contracts.py", [sys.executable, "scripts/validate_contracts.py"]),
+    ("test_contracts.py", [sys.executable, "scripts/test_contracts.py"]),
+    ("test_contract_integrity.py", [sys.executable, "scripts/test_contract_integrity.py"]),
+    ("test_source_registry.py", [
+        sys.executable, "-m", "unittest",
+        "discover", "-s", "tests", "-p", "test_source_registry.py", "-v"
+    ]),
+    ("test_audit_repository.py", [
+        sys.executable, "-m", "unittest",
+        "discover", "-s", "tests", "-p", "test_audit_repository.py", "-v"
+    ]),
+    ("test_sqlite_persistence.py", [
+        sys.executable, "-m", "unittest",
+        "discover", "-s", "tests", "-p", "test_sqlite_persistence.py", "-v"
+    ]),
+
+    ("test_persistent_registry_integration.py", [
+        sys.executable, "-m", "unittest",
+        "discover", "-s", "tests",
+        "-p", "test_persistent_registry_integration.py", "-v"
+    ]),
+
 ]
 
 def main():
     results = []
-
     print("====================================")
     print("       NOSEDIVE VALIDATION")
     print("====================================")
 
-    for script in SCRIPTS:
-        path = ROOT / "scripts" / script
-
-        print(f"\n>>> Running {script}")
-
-        if not path.is_file():
-            print(f"ERROR: Script not found: {path}")
-            results.append((script, False))
-            continue
-
-        result = subprocess.run(
-            [sys.executable, str(path)],
-            cwd=ROOT,
-        )
-
+    for name, command in CHECKS:
+        print(f"\n>>> Running {name}", flush=True)
+        result = subprocess.run(command, cwd=ROOT)
         success = result.returncode == 0
-        results.append((script, success))
-
-        print(f"RESULT: {'PASS' if success else 'FAIL'}")
+        results.append((name, success))
+        print(f"RESULT: {'PASS' if success else 'FAIL'}", flush=True)
 
     print("\n====================================")
     print("          FINAL SUMMARY")
     print("====================================")
-
-    for script, success in results:
-        print(f"{'PASS' if success else 'FAIL'}: {script}")
+    for name, success in results:
+        print(f"{'PASS' if success else 'FAIL'}: {name}")
 
     failures = sum(not success for _, success in results)
-
-    print(f"\nScripts executed: {len(results)}")
+    print(f"\nChecks executed: {len(results)}")
     print(f"Failures: {failures}")
-
-    if failures:
-        print("VALIDATION FAILED.")
-        return 1
-
-    print("ALL VALIDATION CHECKS PASSED.")
-    return 0
+    print("ALL VALIDATION CHECKS PASSED." if failures == 0 else "VALIDATION FAILED.")
+    return 0 if failures == 0 else 1
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
