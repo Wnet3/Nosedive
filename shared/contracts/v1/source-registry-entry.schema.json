@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nosedive.dev/contracts/v1/source-registry-entry.schema.json",
+  "title": "Nosedive Source Registry Entry",
+  "description": "Governance record defining the authorization and operational policy of a registered data source.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "registry_id",
+    "source_id",
+    "owner",
+    "source_type",
+    "access_method",
+    "authorized_scope",
+    "permissions",
+    "requested_frequency",
+    "status",
+    "created_at",
+    "updated_at",
+    "policy_version"
+  ],
+  "properties": {
+    "registry_id": {
+      "type": "string",
+      "pattern": "^urn:nosedive:source-registry:[a-zA-Z0-9-]+$"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^urn:nosedive:source:[a-zA-Z0-9-]+$"
+    },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner_type",
+        "display_name"
+      ],
+      "properties": {
+        "owner_type": {
+          "type": "string",
+          "enum": [
+            "individual",
+            "organization",
+            "government",
+            "publisher",
+            "unknown"
+          ]
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contact_reference": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "source_type": {
+      "type": "string",
+      "enum": [
+        "website",
+        "document",
+        "public_api",
+        "dataset",
+        "official_record",
+        "news_media",
+        "other"
+      ]
+    },
+    "access_method": {
+      "type": "string",
+      "enum": [
+        "public_web",
+        "public_api",
+        "licensed_dataset",
+        "manual"
+      ]
+    },
+    "terms_reference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authorized_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope_description"
+      ],
+      "properties": {
+        "scope_description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allowed_domains": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "allowed_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "excluded_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "allowed_domains"
+          ]
+        },
+        {
+          "required": [
+            "allowed_paths"
+          ]
+        }
+      ]
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "legal_basis",
+        "terms_reviewed",
+        "access_restrictions_reviewed",
+        "robots_txt_reviewed"
+      ],
+      "properties": {
+        "legal_basis": {
+          "type": "string",
+          "enum": [
+            "public_information",
+            "consent",
+            "contract",
+            "licensed_access",
+            "other",
+            "pending_review"
+          ]
+        },
+        "terms_reviewed": {
+          "type": "boolean"
+        },
+        "access_restrictions_reviewed": {
+          "type": "boolean"
+        },
+        "robots_txt_reviewed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "requested_frequency": {
+      "type": "string",
+      "enum": [
+        "on_demand",
+        "hourly",
+        "daily",
+        "weekly",
+        "monthly"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "pending_review",
+        "approved",
+        "suspended",
+        "rejected",
+        "retired"
+      ]
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reviewed_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "policy_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "approved"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "reviewed_at",
+          "reviewed_by",
+          "permissions"
+        ],
+        "properties": {
+          "permissions": {
+            "properties": {
+              "legal_basis": {
+                "enum": [
+                  "public_information",
+                  "consent",
+                  "contract",
+                  "licensed_access",
+                  "other"
+                ]
+              },
+              "terms_reviewed": {
+                "const": true
+              },
+              "access_restrictions_reviewed": {
+                "const": true
+              },
+              "robots_txt_reviewed": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

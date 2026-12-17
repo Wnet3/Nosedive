@@ -46,6 +46,32 @@ FIXTURES = {
         "evidence_links": [{"evidence_id": "urn:nosedive:evidence:record", "stance": "supports"}],
         "recorded_at": NOW,
     },
+    "source-registry-entry": {
+        "registry_id": "urn:nosedive:source-registry:official",
+        "source_id": "urn:nosedive:source:official",
+        "owner": {
+            "owner_type": "organization",
+            "display_name": "Official Publisher"
+        },
+        "source_type": "website",
+        "access_method": "public_web",
+        "authorized_scope": {
+            "scope_description": "Public official records",
+            "allowed_domains": ["example.org"],
+            "excluded_paths": ["/private"]
+        },
+        "permissions": {
+            "legal_basis": "public_information",
+            "terms_reviewed": True,
+            "access_restrictions_reviewed": True,
+            "robots_txt_reviewed": True
+        },
+        "requested_frequency": "daily",
+        "status": "draft",
+        "created_at": NOW,
+        "updated_at": NOW,
+        "policy_version": "1.0"
+    },
     "observation": {
         "id": "urn:nosedive:observation:revenue",
         "entity_id": "urn:nosedive:entity:acme",
@@ -117,7 +143,8 @@ def main():
         )
 
         invalid = deepcopy(fixture)
-        invalid["id"] = "invalid-id"
+        identifier_field = "id" if "id" in fixture else "registry_id"
+        invalid[identifier_field] = "invalid-id"
         run_test(
             f"{name}: invalid identifier",
             validator,
@@ -214,6 +241,59 @@ def main():
                 invalid,
                 False,
             )
+
+
+    registry_schema_path = SCHEMA_DIR / "source-registry-entry.schema.json"
+    with registry_schema_path.open(encoding="utf-8") as file:
+        registry_schema = json.load(file)
+
+    registry_validator = Draft202012Validator(
+        registry_schema,
+        format_checker=checker,
+    )
+    registry_fixture = deepcopy(FIXTURES["source-registry-entry"])
+
+    approved = deepcopy(registry_fixture)
+    approved["status"] = "approved"
+    approved["reviewed_at"] = NOW
+    approved["reviewed_by"] = "governance-reviewer"
+    run_test("source registry: approved entry", registry_validator, approved, True)
+
+    invalid = deepcopy(registry_fixture)
+    invalid["source_id"] = "invalid-source-id"
+    run_test("source registry: invalid source identifier", registry_validator, invalid, False)
+
+    invalid = deepcopy(registry_fixture)
+    invalid["registry_id"] = "invalid-registry-id"
+    run_test("source registry: invalid registry identifier", registry_validator, invalid, False)
+
+    invalid = deepcopy(registry_fixture)
+    invalid["owner"]["unexpected"] = "forbidden"
+    run_test("source registry: nested additional property rejected", registry_validator, invalid, False)
+
+    invalid = deepcopy(registry_fixture)
+    invalid["authorized_scope"].pop("allowed_domains")
+    run_test("source registry: missing allowed scope", registry_validator, invalid, False)
+
+    invalid = deepcopy(registry_fixture)
+    invalid["authorized_scope"]["allowed_domains"] = ["example.org", "example.org"]
+    run_test("source registry: duplicate domains rejected", registry_validator, invalid, False)
+
+    invalid = deepcopy(registry_fixture)
+    invalid["permissions"]["legal_basis"] = "__invalid__"
+    run_test("source registry: invalid legal basis", registry_validator, invalid, False)
+
+    invalid = deepcopy(registry_fixture)
+    invalid["status"] = "approved"
+    run_test("source registry: approval requires review metadata", registry_validator, invalid, False)
+
+    invalid = deepcopy(approved)
+    invalid.pop("reviewed_at")
+    run_test("source registry: reviewed_at required", registry_validator, invalid, False)
+
+    invalid = deepcopy(approved)
+    invalid.pop("reviewed_by")
+    run_test("source registry: reviewed_by required", registry_validator, invalid, False)
 
     print(f"\nExecuted {total} contract tests.")
     print(f"Failures: {len(failures)}")
